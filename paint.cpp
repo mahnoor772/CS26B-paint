@@ -177,6 +177,40 @@ void copy_picture(Picture& p, Picture& s) {
     }
 }
 
+
+void grey(Picture& img) {
+    int y = 0;
+    int grey;
+    while (y < img.H) {
+        int x = 0;
+        while (x < img.W) {
+            grey = (img.pic[y][x][0] + img.pic[y][x][1] + img.pic[y][x][2]) / 3;
+            set_pixel(img, x, y, grey, grey, grey);
+            x++;
+        }
+        y++;
+    }
+}
+
+void tint(Picture& img, int r, int g, int b, int strength) {
+    int y = 0;
+    while (y < img.H) {
+        int x = 0;
+        while (x < img.W) {
+            img.pic[y][x][0] += (r - img.pic[y][x][0]) * strength / 100;
+            img.pic[y][x][1] += (g - img.pic[y][x][1]) * strength / 100;
+            img.pic[y][x][2] += (b - img.pic[y][x][2]) * strength / 100;
+            
+            x++;
+        }
+        y++;
+    }
+}
+
+void red(Picture& img,int strength) {
+    tint(img, 255, 0, 0, strength);
+}
+
 int main() {
     img.W = 400;
     img.H = 300;
@@ -196,9 +230,6 @@ int main() {
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
-        }
-        if (is_key_pressed('S')) {
-            copy_picture(img, saved);
         }
         if (is_key_pressed('Z')) {
             copy_picture(saved, img);
@@ -227,6 +258,21 @@ int main() {
             else {
                 cout << "Fill shape: No" << endl;
             }
+        }
+        if (is_key_pressed('G')) {
+            copy_picture(img, saved);
+            grey(img);
+            cout << "Image made greyscale" << endl;
+        }
+        if (is_key_pressed('R')) {
+            copy_picture(img, saved);
+            red(img,40);
+            cout << "Image made red" << endl;
+        }
+        if (is_key_pressed('T')) {
+            copy_picture(img, saved);
+            tint(img,100,20,200,50);
+            cout << "Tint added" << endl;
         }
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) {
