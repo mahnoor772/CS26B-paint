@@ -211,6 +211,75 @@ void red(Picture& img,int strength) {
     tint(img, 255, 0, 0, strength);
 }
 
+void mirror(Picture& img, bool vertical) {// vertical = false for horizontal
+    if (vertical == true) { //vertical mirror
+        int x = 0;
+        int y = 0;
+        int temp[3]; //stores current pixel colours
+        while (x < img.W) {
+            while (y < (img.H) / 2) {
+                temp[0] = img.pic[y][x][0];
+                temp[1] = img.pic[y][x][1];
+                temp[2] = img.pic[y][x][2];
+
+                img.pic[y][x][0] = img.pic[img.H - 1 - y][x][0];
+                img.pic[y][x][1] = img.pic[img.H - 1 - y][x][1];
+                img.pic[y][x][2] = img.pic[img.H - 1 - y][x][2];
+
+                img.pic[img.H - 1 - y][x][0] = temp[0];
+                img.pic[img.H - 1 - y][x][1] = temp[1];
+                img.pic[img.H - 1 - y][x][2] = temp[2];
+                y++;
+            }
+            y = 0;
+            x++;
+        }
+    }
+    else {
+        int x = 0;
+        int y = 0;
+        int temp[3];
+        while (x < (img.W) / 2) {
+            while (y < img.H) {
+                temp[0] = img.pic[y][x][0];
+                temp[1] = img.pic[y][x][1];
+                temp[2] = img.pic[y][x][2];
+
+                img.pic[y][x][0] = img.pic[y][img.W - 1 - x][0];
+                img.pic[y][x][1] = img.pic[y][img.W - 1 - x][1];
+                img.pic[y][x][2] = img.pic[y][img.W - 1 - x][2];
+
+                img.pic[y][img.W - 1 - x][0] = temp[0];
+                img.pic[y][img.W - 1 - x][1] = temp[1];
+                img.pic[y][img.W - 1 - x][2] = temp[2];
+                y++;
+            }
+            y = 0;
+            x++;
+        }
+    }
+}
+
+void crop(Picture& p,int x1, int y1, int x2, int y2) {
+    int left_edge, right_edge, top, bottom;
+    if (x1 > x2) {
+        right_edge = x1;
+        left_edge = x2;
+    }
+    else {
+        right_edge = x2;
+        left_edge = x1;
+    }
+    if (y1 > y2) {
+        top = y2;
+        bottom = y1;
+    }
+    else {
+        top = y1;
+        bottom = y2;
+    }
+}
+
 int main() {
     img.W = 400;
     img.H = 300;
@@ -259,6 +328,7 @@ int main() {
                 cout << "Fill shape: No" << endl;
             }
         }
+
         if (is_key_pressed('G')) {
             copy_picture(img, saved);
             grey(img);
