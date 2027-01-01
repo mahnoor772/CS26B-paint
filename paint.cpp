@@ -7,6 +7,16 @@ using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
 
+void set_pixel(int x, int y, int r, int g, int b) {
+    if (x < img.W && x >= 0 && y >= 0 && y < img.H) {
+        if (r >= 0 && r < 256 && g >= 0 && g < 256 && b >= 0 && b < 256) {
+            img.pic[y][x][0] = r;
+            img.pic[y][x][1] = g;
+            img.pic[y][x][2] = b;
+        }
+    }
+}
+
 int main() {
     img.W = 400;
     img.H = 300;
