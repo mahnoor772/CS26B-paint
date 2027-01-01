@@ -278,6 +278,40 @@ void crop(Picture& p,int x1, int y1, int x2, int y2) {
         top = y1;
         bottom = y2;
     }
+    if (left_edge < 0) {
+        left_edge = 0;
+    }
+    if (top < 0) {
+        top = 0;
+    }
+    if (right_edge >= p.W) {
+        right_edge = p.W - 1;
+    }
+    if (bottom >= p.H) {
+        bottom = p.H - 1;
+    }
+    if (!(left_edge > right_edge || bottom < top)) {
+        int x = 0;
+        int y = 0;
+        int new_width = right_edge - left_edge + 1;
+        int new_height = bottom - top + 1;
+        while (x < new_width) {
+            while (y < new_height) {
+                p.pic[y][x][0] = p.pic[y + top][x + left_edge][0];  //to put the picture to the top left side
+                p.pic[y][x][1] = p.pic[y + top][x + left_edge][1];
+                p.pic[y][x][2] = p.pic[y + top][x + left_edge][2];
+
+                y++;
+            }
+            y = 0;
+            x++;
+        }
+        p.W = new_width;
+        p.H = new_height;
+        
+    }
+     
+
 }
 
 int main() {
@@ -290,7 +324,7 @@ int main() {
     int brush = 2;
     int tool = TOOL_BRUSH;
     bool fill = false;
-   
+  
 
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
     int prev_x=0;
@@ -328,7 +362,15 @@ int main() {
                 cout << "Fill shape: No" << endl;
             }
         }
-
+        if (is_key_pressed('H')) {
+            mirror(img, false);
+        }
+        if (is_key_pressed('V')) {
+            mirror(img, true);
+        }
+        if (is_key_pressed('C')) {
+            crop(img, 100, 100, 100, 100);
+        }
         if (is_key_pressed('G')) {
             copy_picture(img, saved);
             grey(img);
