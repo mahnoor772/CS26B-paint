@@ -3,6 +3,7 @@
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
+#include <cstdlib>
 using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
@@ -29,14 +30,55 @@ void fill_canvas(Picture& p, int r, int g, int b) {
     }
 }
 
+void draw_dot(Picture& p, int x, int y, int size,int r,int g,int b) {
+    int dy = -size;
+    int dx = -size;
+    while (dy < size) {
+        while (dx < size) {
+            set_pixel(p, dx + x, dy + y, r, g, b); //x and y are the centre 
+            dx++;
+        }
+        dx = 0;
+        dy++;
+    }
+}
+
+void draw_line(Picture& p, int x1, int y1, int x2, int y2,int size,int r, int g, int b) {
+    int dx = x2 - x1;
+    int dy = y2 - y1;
+    int steps;
+    if (abs(dy) > abs(dx)) {
+        steps = abs(dy);
+    }
+    else {
+        steps = abs(dx);
+    }
+    if (steps == 0) {
+        draw_dot(p, x1, y1,size, r, g, b);
+    }
+    else {
+        double sx = (double)dx / steps;  //how much x and y change per step
+        double sy = (double)dy / steps;
+        double curr_x = x1;
+        double curr_y = y1;
+        int i = 0;
+        while (i < steps + 1) {
+            draw_dot(p, int(curr_x+0.5), int(curr_y+0.5), size, r, g, b); //to round the numbers off
+            curr_x += sx;
+            curr_y += sy;
+            i++;
+        }
+    }
+
+}
+
 int main() {
     img.W = 400;
     img.H = 300;
 
     int y = 0;
     fill_canvas(img, 255, 255, 255);
-    
-    
+
     int brush = 2;
    
 
