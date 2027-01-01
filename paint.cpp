@@ -111,13 +111,54 @@ void rectangle(Picture& p, int x1, int y1, int x2, int y2, int size, int r, int 
     }
 }
 
+void circle(Picture& p, int x, int y, int radius, int thickness, int r, int g, int b, bool filled) {
+    int dy, dx; //how far a pixel is from the centre
+    if (filled == true) {
+        int i = 0;
+        int j = 0;
+        while (i < p.H) {
+            while (j < p.W) {
+                dy = abs(y - j);
+                dx = abs(x - i);
+                int squared = (dx * dx) + (dy * dy);
+                if (squared <= (radius * radius)) {
+                    set_pixel(p, i, j, r, g, b);
+                }
+                j++;
+            }
+            j = 0;
+            i++;
+        }
+    }
+    else {
+        int inner = radius - thickness; //to make sure the lines stay on the outer circle and not in any circle inside
+        if (inner < 0) {
+            inner = 0;
+        }
+        int i = 0;
+        int j = 0;
+        while (i < p.H) {
+            while (j < p.W) {
+                dy = abs(y - j);
+                dx = abs(x - i);
+                int squared = (dx * dx) + (dy * dy);
+                if (squared <= (radius * radius) && squared >= (inner * inner)) {
+                    set_pixel(p, i, j, r, g, b);
+                }
+                j++;
+            }
+            j = 0;
+            i++;
+        }
+    }
+}
+
 int main() {
     img.W = 400;
     img.H = 300;
     
     int y = 0;
     fill_canvas(img, 255, 255, 255);
-
 
     int brush = 2;
    
