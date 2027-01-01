@@ -33,8 +33,8 @@ void fill_canvas(Picture& p, int r, int g, int b) {
 void draw_dot(Picture& p, int x, int y, int size,int r,int g,int b) {
     int dy = -size;
     int dx = -size;
-    while (dy < size) {
-        while (dx < size) {
+    while (dy <= size) {
+        while (dx <= size) {
             set_pixel(p, dx + x, dy + y, r, g, b); //x and y are the centre 
             dx++;
         }
@@ -72,12 +72,52 @@ void draw_line(Picture& p, int x1, int y1, int x2, int y2,int size,int r, int g,
 
 }
 
+void rectangle(Picture& p, int x1, int y1, int x2, int y2, int size, int r, int g, int b, bool filled) {
+    int left_edge, right_edge, top, bottom;
+    if (x1 > x2) {
+        right_edge = x1;
+        left_edge = x2;
+    }
+    else {
+        right_edge = x2;
+        left_edge = x1;
+    }
+    if (y1 > y2) {
+        top = y2;
+        bottom = y1;
+    }
+    else {
+        top = y1;
+        bottom = y2;
+    }
+
+    if (filled == true) {
+        int i = top;
+        int j = left_edge;
+        while (i <= bottom) {
+            while (j <= right_edge) {
+                set_pixel(p, j, i, r, g, b);
+                j++;
+            }
+            j = left_edge;
+            i++;
+        }
+    }
+    else {
+        draw_line(p, x1, y1, x1, y2, size, r, g, b); //top horizontal
+        draw_line(p, x1, y1, x2, y1, size, r, g, b); //left vertical
+        draw_line(p, x2, y2, x1, y2, size, r, g, b); //right vertical
+        draw_line(p, x2, y2, x2, y1, size, r, g, b); //bottom horizontal
+    }
+}
+
 int main() {
     img.W = 400;
     img.H = 300;
-
+    
     int y = 0;
     fill_canvas(img, 255, 255, 255);
+
 
     int brush = 2;
    
