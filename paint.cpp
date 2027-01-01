@@ -34,16 +34,11 @@ int main() {
     img.H = 300;
 
     int y = 0;
-    while (y < img.H) {
-        int x = 0;
-        while (x < img.W) {
-            img.pic[y][x][0] = 30;
-            img.pic[y][x][1] = 120;
-            img.pic[y][x][2] = 220;
-            x++;
-        }
-        y++;
-    }
+    fill_canvas(img, 255, 255, 255);
+    
+    
+    int brush = 2;
+   
 
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
 
@@ -65,16 +60,14 @@ int main() {
             Position pos = get_mouse_pos();
 
             // 5x5 patch (25 pixels around cursor), clamped to image bounds
-            int dy = -2;
-            while (dy <= 2) {
-                int dx = -2;
-                while (dx <= 2) {
+            int dy = -1*brush;
+            while (dy <= brush) {
+                int dx = -1*brush;
+                while (dx <= brush) {
                     int px = pos.x + dx;
                     int py = pos.y + dy;
                     if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
-                        img.pic[py][px][0] = 255;
-                        img.pic[py][px][1] = 255;
-                        img.pic[py][px][2] = 0;
+                        set_pixel(img, px, py, 0, 0, 0);
                     }
                     dx++;
                 }
