@@ -7,6 +7,7 @@
 using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
+Picture saved;
 
 void set_pixel(Picture& p,int x, int y, int r, int g, int b) {
     if (x < p.W && x >= 0 && y >= 0 && y < p.H) {
@@ -153,6 +154,23 @@ void circle(Picture& p, int x, int y, int radius, int thickness, int r, int g, i
     }
 }
 
+void copy_picture(Picture& p, Picture& s) {
+    s.H = p.H;
+    s.W = p.W;
+    int i = 0;
+    int j = 0;
+    while (i < img.H) {
+        while (j < img.W) {
+            s.pic[i][j][0] = p.pic[i][j][0];
+            s.pic[i][j][1] = p.pic[i][j][1];
+            s.pic[i][j][2] = p.pic[i][j][2];
+            j++;
+        }
+        j = 0;
+        i++;
+    }
+}
+
 int main() {
     img.W = 400;
     img.H = 300;
@@ -170,6 +188,12 @@ int main() {
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
+        }
+        if (is_key_pressed('S')) {
+            copy_picture(img, saved);
+        }
+        if (is_key_pressed('Z')) {
+            copy_picture(saved, img);
         }
 
         // is_mouse_left_pressed: true only in the one frame the button goes down
