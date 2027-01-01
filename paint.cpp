@@ -13,7 +13,10 @@ const int TOOL_BRUSH = 0;
 const int TOOL_LINE = 1;
 const int TOOL_RECT = 2;
 const int TOOL_CIRCLE = 3;
-
+const int TOOL_TRIANGLE = 4;
+const int NUM_COLOURS = 8;
+int colours[NUM_COLOURS][3] = { { 0,0,0 },{255,255,255},{ 255,0,0 },{ 0,255,0 },{ 0,0,255 },{ 255,255,0 },{ 255,165,0 },{ 255,0,255 }};  //an array to store the colours
+// order of colours: black white red green blue yellow orange and purple
 
 void set_pixel(Picture& p,int x, int y, int r, int g, int b) {
     if (x < p.W && x >= 0 && y >= 0 && y < p.H) {
@@ -158,6 +161,12 @@ void circle(Picture& p, int x, int y, int radius, int thickness, int r, int g, i
             i++;
         }
     }
+}
+
+void triangle(Picture& p, int x1, int y1, int x2, int y2, int x3, int y3,int thickness,int r, int g, int b) {
+    draw_line(p, x1, y1, x2, y2, thickness, r, g, b);
+    draw_line(p, x1, y1, x3, y3, thickness, r, g, b);
+    draw_line(p, x3, y3, x2, y2, thickness, r, g, b);
 }
 
 void copy_picture(Picture& p, Picture& s) {
@@ -324,7 +333,8 @@ int main() {
     int brush = 2;
     int tool = TOOL_BRUSH;
     bool fill = false;
-  
+    
+    int colour_num = 0;
 
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
     int prev_x=0;
@@ -352,6 +362,24 @@ int main() {
         if (is_key_pressed('4')) {
             tool = TOOL_CIRCLE;
             cout << "Current tool: Circle" << endl;
+        }
+        if (is_key_pressed('5')) {
+            tool = TOOL_TRIANGLE;
+            cout << "Current tool: Triangle" << endl;
+        }
+        if (is_key_pressed(262)) {
+            colour_num++;
+            if (colour_num > NUM_COLOURS) {
+                colour_num = 0;
+            }
+            cout << "R: " << colours[colour_num][0] << " G: " << colours[colour_num][1] << " B: " << colours[colour_num][2] << "Index: "<< colour_num << endl;
+        }
+        if (is_key_pressed(263)) {
+            colour_num--;
+            if (colour_num < 0) {
+                colour_num = NUM_COLOURS - 1;
+            }
+            cout << "R: " << colours[colour_num][0] << " G: " << colours[colour_num][1] << " B: " << colours[colour_num][2] << "Index: " << colour_num << endl;
         }
         if (is_key_pressed('F')) {
             fill = !fill;
@@ -382,8 +410,11 @@ int main() {
             cout << "Image made red" << endl;
         }
         if (is_key_pressed('T')) {
+            int r = colours[colour_num][0];
+            int g = colours[colour_num][1];
+            int b = colours[colour_num][2];
             copy_picture(img, saved);
-            tint(img,100,20,200,50);
+            tint(img,r,g,b,50);
             cout << "Tint added" << endl;
         }
         // is_mouse_left_pressed: true only in the one frame the button goes down
@@ -401,25 +432,53 @@ int main() {
             Position pos = get_mouse_pos();
 
             if (tool == TOOL_BRUSH) {
-                draw_line(img, prev_x, prev_y, pos.x, pos.y, brush, 0, 0, 0);
+                int r = colours[colour_num][0];
+                int g = colours[colour_num][1];
+                int b = colours[colour_num][2];
+                draw_line(img, prev_x, prev_y, pos.x, pos.y, brush, r, g, b);
                 prev_x = pos.x;
                 prev_y = pos.y;
             }
             else if (tool == TOOL_LINE) {
+                int r = colours[colour_num][0];
+                int g = colours[colour_num][1];
+                int b = colours[colour_num][2];
                 copy_picture(saved, img);
-                draw_line(img, prev_x, prev_y, pos.x, pos.y, brush, 0, 0, 0);
+                draw_line(img, prev_x, prev_y, pos.x, pos.y, brush, r, g, b);
             }
             else if (tool == TOOL_RECT) {
+                int r = colours[colour_num][0];
+                int g = colours[colour_num][1];
+                int b = colours[colour_num][2];
                 copy_picture(saved, img);
-                rectangle(img, prev_x, prev_y, pos.x, pos.y, brush, 0, 0, 0, fill);
+                rectangle(img, prev_x, prev_y, pos.x, pos.y, brush, r, g, b, fill);
             }
             else if (tool == TOOL_CIRCLE) {
+                int r = colours[colour_num][0];
+                int g = colours[colour_num][1];
+                int b = colours[colour_num][2];
                 copy_picture(saved, img);
                 int dx = prev_x - pos.x;
                 int dy = prev_y - pos.y;
                 int radius = sqrt((dx * dx) + (dy * dy));
-                circle(img, prev_x, prev_y, radius, brush, 0, 0, 0, fill);
+                circle(img, prev_x, prev_y, radius, brush, r, g, b, fill);
             }
+            
+            else if (tool == TOOL_TRIANGLE) {
+                int r = colours[colour_num][0];
+                int g = colours[colour_num][1];
+                int b = colours[colour_num][2];
+                copy_picture(saved, img);
+                Position right,top,left;
+                top.x = prev_x;
+                top.y = prev_y;
+                right.x = pos.x;
+                right.y = pos.y;
+                left.x = abs(top.x - right.x);
+                left.y = abs(top.y - right.y);
+                triangle(img, top.x, top.y, right.x, right.y, left.x, left.y, brush, r, g, b);
+            }
+            
             
             
         }
