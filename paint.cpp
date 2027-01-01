@@ -83,7 +83,8 @@ int main() {
    
 
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
-
+    int prev_x=0;
+    int prev_y=0;
     while (display(img, 60)) {
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
@@ -93,6 +94,8 @@ int main() {
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) {
             Position pos = get_mouse_pos();
+            prev_x = pos.x;
+            prev_y = pos.y;
             cout << "Clicked at " << pos.x << ", " << pos.y
                 << " after " << get_time() << " seconds\n";
         }
@@ -101,20 +104,9 @@ int main() {
         if (is_mouse_left_down()) {
             Position pos = get_mouse_pos();
 
-            // 5x5 patch (25 pixels around cursor), clamped to image bounds
-            int dy = -1*brush;
-            while (dy <= brush) {
-                int dx = -1*brush;
-                while (dx <= brush) {
-                    int px = pos.x + dx;
-                    int py = pos.y + dy;
-                    if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
-                        set_pixel(img, px, py, 0, 0, 0);
-                    }
-                    dx++;
-                }
-                dy++;
-            }
+            draw_line(img, prev_x, prev_y, pos.x, pos.y, brush, 0, 0, 0);
+            prev_x = pos.x;
+            prev_y = pos.y;
         }
     }
 
