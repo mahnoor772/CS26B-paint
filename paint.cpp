@@ -4,10 +4,16 @@
 #include "helper.h"
 #include <iostream>
 #include <cstdlib>
+#include <cmath>
 using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
 Picture saved;
+const int TOOL_BRUSH = 0;
+const int TOOL_LINE = 1;
+const int TOOL_RECT = 2;
+const int TOOL_CIRCLE = 3;
+
 
 void set_pixel(Picture& p,int x, int y, int r, int g, int b) {
     if (x < p.W && x >= 0 && y >= 0 && y < p.H) {
@@ -179,6 +185,8 @@ int main() {
     fill_canvas(img, 255, 255, 255);
 
     int brush = 2;
+    int tool = TOOL_BRUSH;
+    bool fill = false;
    
 
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
@@ -195,12 +203,37 @@ int main() {
         if (is_key_pressed('Z')) {
             copy_picture(saved, img);
         }
-
+        if (is_key_pressed('1')) {
+            tool = TOOL_BRUSH;
+            cout << "Current tool: Brush" << endl;
+        }
+        if (is_key_pressed('2')) {
+            tool = TOOL_LINE;
+            cout << "Current tool: Line" << endl;
+        }
+        if (is_key_pressed('3')) {
+            tool = TOOL_RECT;
+            cout << "Current tool: Rectangle" << endl;
+        }
+        if (is_key_pressed('4')) {
+            tool = TOOL_CIRCLE;
+            cout << "Current tool: Circle" << endl;
+        }
+        if (is_key_pressed('F')) {
+            fill = !fill;
+            if (fill == true) {
+                cout << "Fill shape: Yes" << endl;
+            }
+            else {
+                cout << "Fill shape: No" << endl;
+            }
+        }
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) {
             Position pos = get_mouse_pos();
             prev_x = pos.x;
             prev_y = pos.y;
+            copy_picture(img, saved);
             cout << "Clicked at " << pos.x << ", " << pos.y
                 << " after " << get_time() << " seconds\n";
         }
@@ -209,9 +242,28 @@ int main() {
         if (is_mouse_left_down()) {
             Position pos = get_mouse_pos();
 
-            draw_line(img, prev_x, prev_y, pos.x, pos.y, brush, 0, 0, 0);
-            prev_x = pos.x;
-            prev_y = pos.y;
+            if (tool == TOOL_BRUSH) {
+                draw_line(img, prev_x, prev_y, pos.x, pos.y, brush, 0, 0, 0);
+                prev_x = pos.x;
+                prev_y = pos.y;
+            }
+            else if (tool == TOOL_LINE) {
+                copy_picture(saved, img);
+                draw_line(img, prev_x, prev_y, pos.x, pos.y, brush, 0, 0, 0);
+            }
+            else if (tool == TOOL_RECT) {
+                copy_picture(saved, img);
+                rectangle(img, prev_x, prev_y, pos.x, pos.y, brush, 0, 0, 0, fill);
+            }
+            else if (tool == TOOL_CIRCLE) {
+                copy_picture(saved, img);
+                int dx = prev_x - pos.x;
+                int dy = prev_y - pos.y;
+                int radius = sqrt((dx * dx) + (dy * dy));
+                circle(img, prev_x, prev_y, radius, brush, 0, 0, 0, fill);
+            }
+            
+            
         }
     }
 
