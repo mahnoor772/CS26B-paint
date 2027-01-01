@@ -123,11 +123,26 @@ will lose these marks.
 
 **How to use my program (controls):**
 
-- 
+- Q to quit
+- Z to go to last saved
+- 1 for brush tool
+- 2 for line tool
+- 3 for rectangle tool
+- 4 for circle tool
+- 5 for triangle tool
+- left and right keys to switch the colours
+- F to toggle shape fill
+- H to mirror the picture horizontally
+- V to mirror it vertically
+- C to crop image
+- G to make it greyscale
+- T to tint it to the colour currently selected
+- r for red tint
 
 **Features that work:**
 
-- 
+- all mentioned above except triangle and crop
+- triangle technically works but its buggy
 
 **Extra features (bonus):**
 
