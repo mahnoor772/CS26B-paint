@@ -1,3 +1,5 @@
+//Mahnoor Tariq BSCS26050
+
 #include "picture.h"
 #include "helper.h"
 #include <iostream>

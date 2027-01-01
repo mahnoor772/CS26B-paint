@@ -1,3 +1,5 @@
+//Mahnoor Tariq BSCS26050
+
 #ifndef PICTURE_H
 #define PICTURE_H
 
